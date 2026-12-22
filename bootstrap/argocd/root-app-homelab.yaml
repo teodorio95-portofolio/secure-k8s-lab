@@ -3,8 +3,8 @@
 #   1. it reads this repo from GitHub on the `homelab` branch (switch
 #      targetRevision to HEAD once the branch is merged),
 #   2. apps/argocd-apps/secure-ai-gateway.yaml and runtime-security.yaml are
-#      swapped for their homelab variants in apps/homelab/ (bigger local model
-#      sized for 32 GB; Falco without the juice-shop L7 policies), and
+#      swapped for their homelab variants in apps/homelab/ (cloud provider
+#      APIs only; Falco without the juice-shop L7 policies), and
 #   3. juice-shop.yaml is left out: no intentionally vulnerable target on the
 #      home network.
 # Applied by `make homelab-up`.

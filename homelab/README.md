@@ -10,7 +10,7 @@ the Mac over **Tailscale**.
 | Cluster | k3d in Docker, 1 server + 1 agent | k3s on Debian 13, single node |
 | Bootstrap | [cluster/k3d-config.yaml](../cluster/k3d-config.yaml) | [k3s-config.yaml](k3s-config.yaml) + [bootstrap-host.sh](bootstrap-host.sh) |
 | Root app | [root-app.yaml](../bootstrap/argocd/root-app.yaml) | [root-app-homelab.yaml](../bootstrap/argocd/root-app-homelab.yaml) |
-| secure-ai-gateway | `gitops/` | `gitops/` + `gitops-homelab/` overrides (bigger model) |
+| secure-ai-gateway | `gitops/` | cloud profile: `gitops/` + `gitops-homelab-cloud/` (provider APIs only, no in-cluster model) |
 | Access | localhost | `kubectl` / `ssh` over the tailnet only |
 | Juice Shop | deployed | not deployed (no vulnerable target on the home network) |
 | runtime-security | Falco + Cilium L7 policies | Falco only (the L7 policies target juice-shop) |
@@ -95,14 +95,21 @@ make argocd-pass argocd-ui      # every existing target works with that KUBECONF
 ```
 
 Then in `secure-ai-gateway` (branch `homelab`): `make sealing-key-install`
-and `make homelab-images`. See its README.
+and, for the local-model profile only, `make homelab-images`. See its README
+for cloud provider key setup.
+
+⚠️ Before merging the cloud profile here, merge the gateway changes into
+`secure-ai-gateway`'s `homelab` branch so it contains `gitops-homelab-cloud/`.
+Switching an existing homelab to the cloud profile makes ArgoCD prune the
+`ai-models` Application. Its resource finalizer deletes Ollama and its model PVC;
+the model downloads again if you switch back to the local-model profile.
 
 ## Notes and next steps
 
 - **Kubernetes version** is pinned to the lab's (`v1.30.4+k3s1`) so every chart
   and schema pin keeps matching; bump `K3S_VERSION` in `bootstrap-host.sh`
   together with `cluster/k3d-config.yaml`.
-- **iGPU for models**: `apps/homelab/gpu-device-plugin.yaml` runs
+- **iGPU for models (local-model profile only)**: `apps/homelab/gpu-device-plugin.yaml` runs
   generic-device-plugin 0.2.0 (`homelab/gpu-device-plugin/`), which advertises
   the render node as `squat.ai/dri` (shareable by 4 pods). Ollama in
   `ai-models` requests it and runs Qwen 3.5 9B through Vulkan (Mesa RADV), with
