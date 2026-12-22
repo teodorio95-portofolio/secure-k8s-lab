@@ -10,7 +10,7 @@ the Mac over **Tailscale**.
 | Cluster | k3d in Docker, 1 server + 1 agent | k3s on Debian 13, single node |
 | Bootstrap | [cluster/k3d-config.yaml](../cluster/k3d-config.yaml) | [k3s-config.yaml](k3s-config.yaml) + [bootstrap-host.sh](bootstrap-host.sh) |
 | Root app | [root-app.yaml](../bootstrap/argocd/root-app.yaml) | [root-app-homelab.yaml](../bootstrap/argocd/root-app-homelab.yaml) |
-| secure-ai-gateway | `gitops/` | `gitops/` + `gitops-homelab/` overrides (bigger model) |
+| secure-ai-gateway | `gitops/` | cloud profile: `gitops/` + `gitops-homelab-cloud/` (provider APIs only, no in-cluster model) |
 | Access | localhost | `kubectl` / `ssh` over the tailnet only |
 | Juice Shop | deployed | not deployed (no vulnerable target on the home network) |
 | runtime-security | Falco + Cilium L7 policies | Falco only (the L7 policies target juice-shop) |

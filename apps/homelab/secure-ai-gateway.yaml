@@ -1,8 +1,8 @@
-# Homelab variant of secure-ai-gateway.yaml (used by secure-k8s-lab's
-# bootstrap/argocd/root-app-homelab.yaml). Same cross-repo app-of-apps, but
-# from the secure-ai-gateway `homelab` branch: gitops/ minus the two
-# Applications that gitops-homelab/ overrides (local model + gateway config).
-# Copied into secure-k8s-lab/apps/homelab/ by `make wire-lab-homelab`.
+# Homelab + cloud variant of secure-ai-gateway.yaml: pay-per-use provider APIs
+# only, from the secure-ai-gateway `homelab` branch. gitops/ minus the
+# in-cluster model (ai-models) and the three Applications that
+# gitops-homelab-cloud/ overrides. Replaces secure-ai-gateway-homelab.yaml in
+# secure-k8s-lab's apps/homelab/ (`make wire-lab-homelab-cloud`).
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
@@ -21,10 +21,10 @@ spec:
       targetRevision: homelab
       path: gitops
       directory:
-        exclude: "{ai-models.yaml,litellm.yaml}"
+        exclude: "{ai-models.yaml,ai-gateway.yaml,ai-agents.yaml,litellm.yaml}"
     - repoURL: https://github.com/teodorio95-portofolio/secure-ai-gateway.git
       targetRevision: homelab
-      path: gitops-homelab
+      path: gitops-homelab-cloud
   destination:
     server: https://kubernetes.default.svc
     namespace: argocd
