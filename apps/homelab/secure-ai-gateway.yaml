@@ -1,6 +1,6 @@
 # Homelab + cloud variant of secure-ai-gateway.yaml: pay-per-use provider APIs
 # only, from the secure-ai-gateway `homelab` branch. gitops/ minus the
-# in-cluster model (ai-models) and the three Applications that
+# in-cluster model (ai-models) and the four Applications that
 # gitops-homelab-cloud/ overrides. Replaces secure-ai-gateway-homelab.yaml in
 # secure-k8s-lab's apps/homelab/ (`make wire-lab-homelab-cloud`).
 apiVersion: argoproj.io/v1alpha1
@@ -21,7 +21,7 @@ spec:
       targetRevision: homelab
       path: gitops
       directory:
-        exclude: "{ai-models.yaml,ai-gateway.yaml,ai-agents.yaml,litellm.yaml}"
+        exclude: "{ai-models.yaml,ai-gateway.yaml,ai-agents.yaml,ai-secrets.yaml,litellm.yaml}"
     - repoURL: https://github.com/teodorio95-portofolio/secure-ai-gateway.git
       targetRevision: homelab
       path: gitops-homelab-cloud
