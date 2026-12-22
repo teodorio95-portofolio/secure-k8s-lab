@@ -15,6 +15,7 @@ the Mac over **Tailscale**.
 | Juice Shop | deployed | not deployed (no vulnerable target on the home network) |
 | runtime-security | Falco + Cilium L7 policies | Falco only (the L7 policies target juice-shop) |
 | Hubble UI | on (`make hubble-ui`) | off ([cilium-values.yaml](cilium-values.yaml)); relay and metrics stay |
+| Proxy-redirected traffic | works as is | needs `accept_local=1` on pod links ([cilium-values.yaml](cilium-values.yaml)): Tailscale sets `src_valid_mark=1`, which otherwise drops DNS-proxy traffic as martian |
 
 Same CNI (Cilium, flannel and the k3s netpol controller off), same Kyverno
 guardrails, same default-deny namespaces. **ServiceLB and Traefik are

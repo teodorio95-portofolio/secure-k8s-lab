@@ -4,3 +4,49 @@
 hubble:
   ui:
     enabled: false
+
+# Tailscale (>= 1.98) sets net.ipv4.conf.all.src_valid_mark=1 on the host. With
+# it, the kernel validates the source of a proxy-redirected packet (fwmark
+# 0x200) through Cilium's table 2004, where every address is local, and drops
+# it as a martian source (IP_LOCAL_SOURCE). Every pod with a DNS rule
+# (toFQDNs, L7 DNS) then times out on DNS, silently: the DNS proxy never sees
+# the query. accept_local=1 on the pod-side links lets those packets through;
+# Cilium's own anti-spoofing in bpf_lxc still pins each pod to its IP.
+# Upstream: cilium/cilium#48706 (closed stale), fix PRs #46312/#48928 unmerged.
+#
+# Same mechanism as the chart's apply-sysctl-overwrites init container: a
+# sysctl.d drop-in on the host (udev's systemd-sysctl applies it to every new
+# lxc* link) plus a one-off apply to the links that already exist.
+extraInitContainers:
+  - name: allow-proxy-local-source
+    image: quay.io/cilium/cilium:v1.19.5@sha256:20fbbc14ac20b55a292c0dcda5571bf31cde30a7dbc68c29db3e709390ab0732
+    imagePullPolicy: IfNotPresent
+    command:
+      - nsenter
+      - --mount=/hostproc/1/ns/mnt
+      - --net=/hostproc/1/ns/net
+      - --
+      - sh
+      - -ec
+      - |
+        conf=/etc/sysctl.d/99-zzz-cilium-proxy-accept-local.conf
+        printf '%s\n' \
+          '# Written by the cilium-agent allow-proxy-local-source init container' \
+          '# (secure-k8s-lab homelab/cilium-values.yaml): src_valid_mark=1 otherwise' \
+          '# drops proxy-redirected pod traffic as a martian source.' \
+          '-net.ipv4.conf.lxc*.accept_local = 1' > "$conf.tmp"
+        mv "$conf.tmp" "$conf"
+        for f in /proc/sys/net/ipv4/conf/lxc*/accept_local; do
+          [ -e "$f" ] && echo 1 > "$f"
+        done
+        echo "accept_local=1 on $(ls -d /proc/sys/net/ipv4/conf/lxc* 2>/dev/null | wc -l) lxc links; $conf written"
+    securityContext:
+      capabilities:
+        add: [SYS_ADMIN, SYS_CHROOT, SYS_PTRACE, NET_ADMIN]
+        drop: [ALL]
+      seLinuxOptions:
+        level: s0
+        type: spc_t
+    volumeMounts:
+      - name: hostproc
+        mountPath: /hostproc
