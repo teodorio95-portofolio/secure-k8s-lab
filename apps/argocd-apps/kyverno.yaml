@@ -8,8 +8,13 @@ metadata:
   namespace: argocd
   annotations:
     argocd.argoproj.io/sync-wave: "-2"
+  # The Kyverno chart ships pre-delete hooks, so Argo CD adds the two
+  # pre-delete finalizers to this Application itself. Declare them here or the
+  # parent `root` app diffs on metadata.finalizers and stays OutOfSync forever.
   finalizers:
     - resources-finalizer.argocd.argoproj.io
+    - pre-delete-finalizer.argocd.argoproj.io
+    - pre-delete-finalizer.argocd.argoproj.io/cleanup
 spec:
   project: default
   source:
